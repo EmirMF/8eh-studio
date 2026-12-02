@@ -34,7 +34,6 @@
     <nav class="tabs" aria-label="Halaman" role="tablist">
       <button class="tab active" id="tab-siaran" data-page="siaran" role="tab" aria-controls="page-siaran" aria-selected="true">Siaran</button>
       <button class="tab" id="tab-metadata" data-page="metadata" role="tab" aria-controls="page-metadata" aria-selected="false">Metadata</button>
-      <button class="tab" id="tab-video" data-page="video" role="tab" aria-controls="page-video" aria-selected="false" hidden>Video</button>
       <button class="tab" id="tab-pengaturan" data-page="pengaturan" role="tab" aria-controls="page-pengaturan" aria-selected="false">Pengaturan</button>
     </nav>
 
@@ -115,36 +114,6 @@
             <div class="field"><label for="prog">Judul program atau segmen</label><input id="prog" placeholder="Contoh: Talkshow Sore" /></div>
             <div class="actions"><button class="button primary" id="setprog" type="button" disabled>Aktifkan program</button><button class="button" id="setauto" type="button" disabled>Kembali otomatis</button></div>
             <div class="feedback" id="mode-feedback" role="status" aria-live="polite"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" id="page-video" role="tabpanel" aria-labelledby="tab-video" hidden>
-        <div class="page-heading"><div><h1>Video</h1><p class="subcopy">Kontrol OBS pada komputer ini. Atur canvas dan tujuan streaming di OBS.</p></div></div>
-        <div class="content-grid">
-          <div class="content-panel">
-            <h2>Koneksi OBS</h2>
-            <div class="field"><label for="obs-port">Port WebSocket</label><input id="obs-port" type="number" min="1" max="65535" value="4455" /></div>
-            <div class="field"><label for="obs-password">Kata sandi WebSocket</label><input id="obs-password" type="password" autocomplete="off" /></div>
-            <div class="actions"><button class="button primary" id="obs-connect" type="button">Hubungkan OBS</button><button class="button ghost" id="obs-disconnect" type="button" disabled>Putuskan kontrol</button></div>
-            <div class="feedback" id="obs-feedback" role="status" aria-live="polite"></div>
-          </div>
-          <div class="content-panel">
-            <h2>Website 8EH · 16:9</h2>
-            <div class="status-card"><span class="status-card-label">Output utama OBS</span><span class="status-card-value" id="obs-website-status">Tidak diketahui</span></div>
-            <div class="field"><label for="obs-website-scene">Scene program</label><select id="obs-website-scene" disabled></select></div>
-            <div class="actions"><button class="button primary" id="obs-website-start" type="button" disabled>Mulai website</button><button class="button danger" id="obs-website-stop" type="button" disabled>Hentikan website</button></div>
-            <div class="feedback" id="obs-website-feedback" role="status" aria-live="polite"></div>
-          </div>
-          <div class="content-panel">
-            <h2>TikTok · 9:16</h2>
-            <p class="hint">Pilih output setelah akses RTMP TikTok diverifikasi dan tujuannya diatur di Aitum Stream Suite.</p>
-            <div class="field"><label for="obs-tiktok-output">Output TikTok</label><select id="obs-tiktok-output" disabled></select></div>
-            <div class="field"><label for="obs-vertical-canvas">Canvas vertikal</label><select id="obs-vertical-canvas" disabled></select></div>
-            <div class="status-card"><span class="status-card-label">Status output OBS</span><span class="status-card-value" id="obs-tiktok-status">Tidak diketahui</span></div>
-            <div class="field"><label for="obs-tiktok-scene">Scene vertikal</label><select id="obs-tiktok-scene" disabled></select></div>
-            <div class="actions"><button class="button primary" id="obs-tiktok-start" type="button" disabled>Mulai TikTok</button><button class="button danger" id="obs-tiktok-stop" type="button" disabled>Hentikan TikTok</button></div>
-            <div class="feedback" id="obs-tiktok-feedback" role="status" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -408,9 +377,6 @@
         const cfg = await invoke("get_config");
         const logged = !!(cfg.token && cfg.logged_user);
         if (!s.running && !cfg.token && !linkPolling) $("login-gate").hidden = false;
-        const videoAllowed = logged && cfg.scope === "broadcast";
-        if (!videoAllowed && !$("page-video").hidden) showPage("siaran");
-        $("tab-video").hidden = !videoAllowed;
         $("onair").disabled = broadcastBusy || (!s.running && !(logged && cfg.scope === "broadcast"));
         const sessionHint = s.running
           ? (disconnected ? "Stream terputus. Coba sambungkan lagi atau akhiri sesi."
@@ -799,6 +765,5 @@
     pollBroadcast();
     pollMetadata();
   </script>
-  <script src="video.js"></script>
 </body>
 </html>

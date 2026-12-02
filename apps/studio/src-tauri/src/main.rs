@@ -1,7 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod mixer;
-mod obs;
 mod session_checks;
 #[cfg(windows)]
 #[path = "loopback.rs"]
@@ -42,9 +41,6 @@ struct Config {
     scope: String,       // "broadcast" | "metadata" | "" (belum login)
     metadata_on: bool,  // bisa dimatikan dari dashboard (sinkron lewat pengecekan sesi)
     metadata_source: String,
-    obs_port: Option<u16>,
-    obs_tiktok_output: Option<String>,
-    obs_vertical_canvas: Option<String>,
     // broadcaster — input
     device: String,         // input 1 (utama)
     device2: Option<String>, // input 2 (opsional)
@@ -64,9 +60,6 @@ impl Default for Config {
             scope: String::new(),
             metadata_on: true,
             metadata_source: "spotify".into(),
-            obs_port: None,
-            obs_tiktok_output: None,
-            obs_vertical_canvas: None,
             device: String::new(),
             device2: None,
             record_enabled: true,
@@ -906,8 +899,6 @@ fn logout(app: AppHandle) {
     clear_device_session(&mut cfg);
     persist_config(&cfg);
     suspend_audio_for_access(&app);
-    drop(cfg);
-    obs::disconnect(&app);
 }
 
 // ============================================================
@@ -936,9 +927,6 @@ fn save_config(app: AppHandle, mut config: Config) {
         config.metadata_on = cfg.metadata_on;
     }
     config.metadata_source.clone_from(&cfg.metadata_source);
-    config.obs_port = cfg.obs_port;
-    config.obs_tiktok_output.clone_from(&cfg.obs_tiktok_output);
-    config.obs_vertical_canvas.clone_from(&cfg.obs_vertical_canvas);
     *cfg = config;
     persist_config(&cfg);
 }
@@ -1244,7 +1232,6 @@ fn main() {
         .manage(Mutex::new(MetadataStatus::default()))
         .manage(Mutex::<Option<String>>::new(None))
         .manage(Mutex::new(BroadcastUi::default()))
-        .manage(Mutex::new(obs::Control::default()))
         .manage(Mutex::<Option<RunningMix>>::new(None))
         .invoke_handler(tauri::generate_handler![
             login_google,
@@ -1266,13 +1253,7 @@ fn main() {
             list_metadata_sources,
             set_metadata_source,
             show_broadcast_title,
-            get_metadata_status,
-            obs::obs_connect,
-            obs::obs_disconnect,
-            obs::obs_status,
-            obs::obs_save_tiktok,
-            obs::obs_set_stream,
-            obs::obs_set_scene
+            get_metadata_status
         ])
         .setup(|app| {
             #[cfg(windows)]
